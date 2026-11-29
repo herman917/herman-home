@@ -1358,7 +1358,8 @@
       <div id="gbPwdError" class="pwd-error" aria-live="polite"></div>
       <div class="pwd-actions">
         <button id="gbPwdCancel" class="btn-ghost" type="button" style="padding:7px 14px;cursor:pointer;">取消</button>
-        <button id="gbPwdConfirm" class="btn-primary" type="button" style="padding:7px 16px;border:none;cursor:pointer;">確認</button>
+        <button id="gbPwdConfirm" class="btn-primary" type="button"
+          style="padding:7px 16px;border:none;cursor:pointer;">確認</button>
       </div>
     </div>
   </div>
@@ -1371,9 +1372,12 @@
       <ol id="shortcutSteps" class="shortcut-steps"></ol>
       <div id="shortcutCopyStatus" class="shortcut-copy-status" aria-live="polite"></div>
       <div class="pwd-actions" style="flex-wrap: wrap;">
-        <button id="shortcutCopyBtn" class="btn-ghost" type="button" style="padding:7px 14px;cursor:pointer;">複製網址</button>
-        <a id="shortcutOpenBtn" class="btn-primary hidden" href="#" target="_blank" rel="noopener noreferrer" style="padding:7px 16px;">前往開啟</a>
-        <button id="shortcutCloseBtn" class="btn-ghost" type="button" style="padding:7px 14px;cursor:pointer;">關閉</button>
+        <button id="shortcutCopyBtn" class="btn-ghost" type="button"
+          style="padding:7px 14px;cursor:pointer;">複製網址</button>
+        <a id="shortcutOpenBtn" class="btn-primary hidden" href="#" target="_blank" rel="noopener noreferrer"
+          style="padding:7px 16px;">前往開啟</a>
+        <button id="shortcutCloseBtn" class="btn-ghost" type="button"
+          style="padding:7px 14px;cursor:pointer;">關閉</button>
       </div>
     </div>
   </div>
@@ -1431,11 +1435,11 @@
         icon: 'trend',
       },
       {
-        title: '台股陰陽波段預測',
+        title: '台股陰陽波段觀測',
         url: 'https://txff-dashboard.streamlit.app/',
         category: '金融量化',
         tags: ['Streamlit', '即時看盤'],
-        description: '台指期 (TXFF) 即時多空力道看盤系統。',
+        description: '陰陽轉折判斷波段起漲、起跌點。',
         icon: 'trend',
       },
       {
@@ -1954,7 +1958,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch(() => {})
+        navigator.serviceWorker.register('sw.js').catch(() => { })
       })
     }
 
@@ -1976,36 +1980,36 @@
       if (isIOS) {
         return isHome
           ? [
-              '點擊 Safari 下方（或右上角）的 <strong>分享圖示（↑）</strong>。',
-              '往下滑動選擇 <strong>「加入主畫面」</strong> → 右上角 <strong>「新增」</strong>。',
-            ]
+            '點擊 Safari 下方（或右上角）的 <strong>分享圖示（↑）</strong>。',
+            '往下滑動選擇 <strong>「加入主畫面」</strong> → 右上角 <strong>「新增」</strong>。',
+          ]
           : [
-              '點擊下方 <strong>「前往開啟」</strong> 進入該作品頁面。',
-              '在作品頁面點 Safari <strong>分享圖示（↑）</strong> → <strong>「加入主畫面」</strong>。',
-            ]
+            '點擊下方 <strong>「前往開啟」</strong> 進入該作品頁面。',
+            '在作品頁面點 Safari <strong>分享圖示（↑）</strong> → <strong>「加入主畫面」</strong>。',
+          ]
       }
 
       if (isAndroid) {
         return isHome
           ? [
-              '點擊 Chrome 右上角 <strong>⋮ 選單</strong>。',
-              '選擇 <strong>「加到主畫面」</strong>（或「安裝應用程式」）即可。',
-            ]
+            '點擊 Chrome 右上角 <strong>⋮ 選單</strong>。',
+            '選擇 <strong>「加到主畫面」</strong>（或「安裝應用程式」）即可。',
+          ]
           : [
-              '點擊下方 <strong>「前往開啟」</strong> 進入該作品頁面。',
-              '在作品頁面點 Chrome 右上角 <strong>⋮ 選單</strong> → <strong>「加到主畫面」</strong>。',
-            ]
+            '點擊下方 <strong>「前往開啟」</strong> 進入該作品頁面。',
+            '在作品頁面點 Chrome 右上角 <strong>⋮ 選單</strong> → <strong>「加到主畫面」</strong>。',
+          ]
       }
 
       return isHome
         ? [
-            '在電腦版 Chrome / Edge 位址列右側點擊 <strong>「安裝」圖示</strong>，或於手機開啟本頁。',
-            '手機 Chrome 可由選單 <strong>「加到主畫面」</strong>、iOS Safari 可由 <strong>「分享 → 加入主畫面」</strong> 建立捷徑。',
-          ]
+          '在電腦版 Chrome / Edge 位址列右側點擊 <strong>「安裝」圖示</strong>，或於手機開啟本頁。',
+          '手機 Chrome 可由選單 <strong>「加到主畫面」</strong>、iOS Safari 可由 <strong>「分享 → 加入主畫面」</strong> 建立捷徑。',
+        ]
         : [
-            '手機請先點下方 <strong>「前往開啟」</strong> 進入該作品頁面（瀏覽器安全限制需在該頁面操作）。',
-            '開啟後於手機瀏覽器選單點 <strong>「加到主畫面」</strong> 即可建立該作品的桌面捷徑。',
-          ]
+          '手機請先點下方 <strong>「前往開啟」</strong> 進入該作品頁面（瀏覽器安全限制需在該頁面操作）。',
+          '開啟後於手機瀏覽器選單點 <strong>「加到主畫面」</strong> 即可建立該作品的桌面捷徑。',
+        ]
     }
 
     function openShortcutGuide(title, url, isHome) {
