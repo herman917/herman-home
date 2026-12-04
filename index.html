@@ -1401,15 +1401,14 @@
 
     // =========================================================================
     // 【精選作品集資料設定區】
-    // 使用方式：複製任一物件區塊貼到陣列中即可新增作品
-    // - title: 作品名稱
-    // - url: 作品網址（點擊後會以新分頁開啟）
-    // - category: 篩選分類（'金融量化' | '互動遊戲' | '教學與健康'）
-    // - tags: 顯示在卡片右上角的標籤陣列
-    // - description: 作品簡介
-    // - icon: 對應下方 iconMap 的圖示鍵名（'health' | 'chart' | 'trend' | 'puzzle' | 'physics' | 'arcade'）
+    // 優先即時讀取 Google 試算表（修改試算表後重新整理網頁即同步更新）
+    // 試算表欄位：A=作品名稱、B=網址、C=分類（選填）、D=圖示（選填）
+    // 若試算表暫時無法連線，則自動使用下方 defaultPortfolioItems 作為備援資料
     // =========================================================================
-    const portfolioItems = [
+    const PORTFOLIO_SHEET_CSV_URL =
+      'https://docs.google.com/spreadsheets/d/1j-zRoMd7fSglDbixn0xmkU77DY0IKIDvjkTJowSvmzE/export?format=csv&gid=0'
+
+    const defaultPortfolioItems = [
       {
         title: '葉子老師猿猴式超慢跑',
         url: 'https://herman917.github.io/YehZhi/',
@@ -1475,6 +1474,8 @@
         icon: 'chart',
       },
     ]
+
+    let portfolioItems = [...defaultPortfolioItems]
 
     // 作品分類專屬 SVG 圖示
     const iconMap = {
@@ -1668,6 +1669,106 @@
     const portfolioGrid = document.getElementById('portfolioGrid')
     let activeCategory = '全部'
 
+    function normalizeUrl(url) {
+      return String(url || '').trim().replace(/\/+$/, '')
+    }
+
+    function parseCsvRows(text) {
+      const rows = []
+      let row = []
+      let cell = ''
+      let inQuotes = false
+      const clean = String(text || '').replace(/^\uFEFF/, '')
+
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i]
+        const next = clean[i + 1]
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cell += '"'
+            i++
+          } else if (ch === '"') {
+            inQuotes = false
+          } else {
+            cell += ch
+          }
+        } else if (ch === '"') {
+          inQuotes = true
+        } else if (ch === ',') {
+          row.push(cell.trim())
+          cell = ''
+        } else if (ch === '\r' || ch === '\n') {
+          if (ch === '\r' && next === '\n') i++
+          row.push(cell.trim())
+          if (row.some((v) => v !== '')) rows.push(row)
+          row = []
+          cell = ''
+        } else {
+          cell += ch
+        }
+      }
+      row.push(cell.trim())
+      if (row.some((v) => v !== '')) rows.push(row)
+      return rows
+    }
+
+    async function loadPortfolioFromSheet() {
+      if (!PORTFOLIO_SHEET_CSV_URL) return
+      try {
+        const res = await fetch(PORTFOLIO_SHEET_CSV_URL, { cache: 'no-store' })
+        if (!res.ok) return
+        const csvText = await res.text()
+        const rows = parseCsvRows(csvText)
+        if (rows.length < 2) return
+
+        const headers = rows[0].map((h) => h.toLowerCase())
+        const findCol = (names, fallbackIdx) => {
+          const idx = headers.findIndex((h) => names.includes(h))
+          return idx >= 0 ? idx : fallbackIdx
+        }
+        const titleIdx = findCol(['作品名稱', '名稱', 'title', 'name'], 0)
+        const urlIdx = findCol(['網址', '連結', 'url', 'link'], 1)
+        const catIdx = headers.findIndex((h) => ['分類', '類別', 'category'].includes(h))
+        const iconIdx = headers.findIndex((h) => ['圖示', 'icon'].includes(h))
+
+        const fallbackByUrl = new Map(
+          defaultPortfolioItems.map((item) => [normalizeUrl(item.url), item])
+        )
+        const fallbackByTitle = new Map(
+          defaultPortfolioItems.map((item) => [item.title.trim(), item])
+        )
+
+        const parsed = []
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i]
+          const title = (r[titleIdx] || '').trim()
+          const url = (r[urlIdx] || '').trim()
+          if (!title || !url) continue
+
+          const fallback = fallbackByUrl.get(normalizeUrl(url)) || fallbackByTitle.get(title)
+          const rawCat = catIdx >= 0 ? (r[catIdx] || '').trim() : ''
+          const rawIcon = iconIdx >= 0 ? (r[iconIdx] || '').trim() : ''
+
+          parsed.push({
+            title,
+            url,
+            category: rawCat || (fallback ? fallback.category : '其他'),
+            icon: iconMap[rawIcon] ? rawIcon : (fallback ? fallback.icon : 'chart'),
+          })
+        }
+
+        if (parsed.length > 0) {
+          portfolioItems = parsed
+          const validCats = new Set(['全部', ...portfolioItems.map((item) => item.category)])
+          if (!validCats.has(activeCategory)) activeCategory = '全部'
+          renderFilters()
+          renderPortfolio()
+        }
+      } catch (err) {
+        // 連線失敗時維持 defaultPortfolioItems 備援顯示
+      }
+    }
+
     function renderFilters() {
       const categories = ['全部', ...new Set(portfolioItems.map((item) => item.category))]
       filterBar.innerHTML = ''
@@ -1700,14 +1801,14 @@
         const iconSvg = iconMap[project.icon] || iconMap.chart
 
         card.innerHTML = `
-          <a class="project-card-cover" href="${project.url}" target="_blank" rel="noopener noreferrer" aria-label="${project.title}（在新分頁開啟）"></a>
+          <a class="project-card-cover" href="${escapeHtml(project.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(project.title)}（在新分頁開啟）"></a>
           <div class="project-top">
             <div class="project-head-left">
               <div class="project-icon" aria-hidden="true">${iconSvg}</div>
-              <h3 class="project-title">${project.title}</h3>
+              <h3 class="project-title">${escapeHtml(project.title)}</h3>
             </div>
             <div class="project-actions">
-              <button class="project-shortcut-btn" type="button" aria-label="將「${project.title}」加到手機桌面" title="加到手機桌面">
+              <button class="project-shortcut-btn" type="button" aria-label="將「${escapeHtml(project.title)}」加到手機桌面" title="加到手機桌面">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="6" y="2" width="12" height="20" rx="2.5" />
                   <path d="M12 8v5" />
@@ -2066,6 +2167,7 @@
     renderGallery()
     renderFilters()
     renderPortfolio()
+    loadPortfolioFromSheet()
     recordVisit()
   </script>
 </body>
