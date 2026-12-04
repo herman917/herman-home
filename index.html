@@ -1485,6 +1485,7 @@
       puzzle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>',
       physics: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><circle cx="18" cy="12" r="2.5"/><path d="M12 2a10 10 0 0 1 10 10"/></svg>',
       arcade: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>',
+      app: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
     }
 
     // =========================================================================
@@ -1673,6 +1674,22 @@
       return String(url || '').trim().replace(/\/+$/, '')
     }
 
+    function inferIcon(title, category, url) {
+      const text = `${title} ${category} ${url}`.toLowerCase()
+      const rules = [
+        ['health', /健康|運動|慢跑|跑步|健身|醫療|養生|health/],
+        ['arcade', /海戰|射擊|戰機|街機|飛機|1943|arcade|shooter/],
+        ['physics', /物理|悖論|模擬|硬幣|滾動|力學|physics|rotation|sim/],
+        ['puzzle', /拼圖|益智|四\s*t|入圓|幾何|棋|謎|puzzle|遊戲|game/],
+        ['trend', /趨勢|波段|預測|陰陽|轉折|多空|漲跌|k線|trend/],
+        ['chart', /排行|數據|查詢|選情|etf|統計|金融|量化|儀表板|chart|streamlit/],
+      ]
+      for (const [iconKey, pattern] of rules) {
+        if (pattern.test(text)) return iconKey
+      }
+      return 'app'
+    }
+
     function parseCsvRows(text) {
       const rows = []
       let row = []
@@ -1749,11 +1766,13 @@
           const rawCat = catIdx >= 0 ? (r[catIdx] || '').trim() : ''
           const rawIcon = iconIdx >= 0 ? (r[iconIdx] || '').trim() : ''
 
+          const category = rawCat || (fallback ? fallback.category : '其他')
+
           parsed.push({
             title,
             url,
-            category: rawCat || (fallback ? fallback.category : '其他'),
-            icon: iconMap[rawIcon] ? rawIcon : (fallback ? fallback.icon : 'chart'),
+            category,
+            icon: iconMap[rawIcon] ? rawIcon : inferIcon(title, category, url),
           })
         }
 
